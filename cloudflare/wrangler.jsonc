@@ -1,0 +1,8 @@
+{
+  "name": "civicfix-demo-api",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-04",
+  "workers_dev": true,
+  "observability": { "enabled": true, "traces": { "enabled": true } },
+  "d1_databases": [{"binding":"DB","database_name":"civicfix-reports","database_id":"4dfc011e-438e-4e6e-9bbe-5454cb9f50e4"}]
+}
