@@ -8,6 +8,14 @@ const workerSelect = document.querySelector('#active-worker');
 let role = 'citizen';
 const event = (text, at) => ({text, at});
 const sample = (id, title, department, location, description, status, image, assigned, history) => ({id,title,department,location,description,status,image,workers:assigned,officer:'Rohan Mehta',citizen:'Asha',sample:true,history});
+const photos = {
+ trees: ['Fallen tree obstructed traffic.jpg','Ganesh Dhamodkar','CC BY 2.0','https://creativecommons.org/licenses/by/2.0/'],
+ wire: ['DFC 2443 A tangled web of overhead utility cables snakes along a busy urban street casting a chaotic silhouette against a clear blue sky.jpg','PattayaPatrol','CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'],
+ poster: ['BS Poster Ripped Off.JPG','TeWeBs','CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'],
+ grass: ['Overgrown verge along Woodland road - geograph.org.uk - 3550461.jpg','Julian P Guffogg','CC BY-SA 2.0','https://creativecommons.org/licenses/by-sa/2.0/'],
+ garbage: ['Street Garbage.jpg','Gaurav Dhwaj Khadka','CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'],
+ road: ['Potholes in Bengaluru road.jpg','Mallikarjunasj','CC0 1.0','https://creativecommons.org/publicdomain/zero/1.0/']
+};
 const examples = [
  sample('CF-1001','Fallen tree blocking the road','Roads','Model Town, Patiala','A fallen tree is blocking part of the road near the neighbourhood park.','In progress','trees',['Wasim','Geeta'],[event('Report submitted by Asha','2026-11-30T09:10:00'),event('Assigned to officer Rohan Mehta','2026-11-30T09:12:00'),event('Rohan Mehta assigned Wasim and Geeta','2026-11-30T11:30:00'),event('Wasim started work','2026-11-30T14:10:00')]),
  sample('CF-1002','Exposed wire hanging low','Electricity','Urban Estate, Patiala','An exposed wire is hanging low near the pavement.','Assigned','wire',['Wasim'],[event('Report submitted by Asha','2026-12-01T08:20:00'),event('Assigned to officer Rohan Mehta','2026-12-01T08:22:00'),event('Rohan Mehta assigned Wasim','2026-12-01T10:15:00')]),
@@ -31,7 +39,11 @@ function button(text, action, cls='small-button') { const b=el('button',text,cls
 function appendTimeline(box,report) { const wrap=el('details',undefined,'timeline'); const summary=el('summary','View report timeline'); wrap.append(summary); const ol=el('ol'); report.history.forEach(entry=>{const li=el('li'); li.append(el('strong',entry.text),el('span',time(entry.at))); ol.append(li)}); wrap.append(ol); box.append(wrap); }
 function reportCard(report) {
  const card=el('article',undefined,'report-card');
- if(report.image) {const img=document.createElement('img'); img.className='report-image'; img.src=`assets/${report.image}.svg`; img.alt=`Illustration: ${report.title}`; card.append(img);}
+ if(report.image && photos[report.image]) {
+   const [file,author,license,licenseUrl]=photos[report.image];
+   const photo=el('figure',undefined,'photo'); const img=document.createElement('img'); img.className='report-image'; img.src='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file)+'?width=640'; img.alt=`Illustrative photograph for: ${report.title}`; img.loading='lazy';
+   const caption=el('figcaption'); caption.append(document.createTextNode(`Illustrative photo · ${author} / `)); const source=document.createElement('a'); source.href='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file.replaceAll(' ','_')); source.target='_blank'; source.rel='noopener noreferrer'; source.textContent='Wikimedia Commons'; caption.append(source,document.createTextNode(' · ')); const licence=document.createElement('a'); licence.href=licenseUrl; licence.target='_blank'; licence.rel='noopener noreferrer'; licence.textContent=license; caption.append(licence,document.createTextNode(' · cropped to fit')); photo.append(img,caption);card.append(photo);
+ }
  const body=el('div',undefined,'card-body'); const top=el('div',undefined,'card-top'); const meta=el('div'); meta.append(el('div',`${report.id} · ${report.department} · ${report.sample?'Example report':'Saved in this browser'}`,'report-meta'),el('h3',report.title));
  const badge=el('span',report.status,'badge '+(report.status==='Completed'?'completed':report.status==='In progress'?'progress':'pending')); top.append(meta,badge); body.append(top,el('p',report.description),el('p',`Location: ${report.location}`,'location'));
  const assignment=el('p',`Officer: ${report.officer} · Workers: ${report.workers.length?report.workers.join(', '):'Not assigned yet'}`,'report-meta'); body.append(assignment);
